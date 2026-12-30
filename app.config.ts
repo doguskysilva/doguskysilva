@@ -13,7 +13,7 @@ export default defineAppConfig({
   },
   socials: {
     github: 'https://github.com/doguskysilva',
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/douglas-silva-michalski/',
     sharing_networks: ['facebook', 'twitter', 'linkedin'],
   },
   authors: [
@@ -25,7 +25,7 @@ export default defineAppConfig({
       avatar: '/images/me.jpeg',
       socials: {
         github: 'https://github.com/doguskysilva',
-        linkedin: '',
+        linkedin: 'https://www.linkedin.com/in/douglas-silva-michalski/',
       },
     },
   ],

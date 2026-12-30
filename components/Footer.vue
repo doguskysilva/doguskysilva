@@ -13,6 +13,16 @@
       </NuxtLink>
       <span v-if="github" aria-hidden="true">·</span>
       <NuxtLink
+        v-if="linkedin"
+        :to="linkedin"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-sky-500 dark:hover:text-sky-400"
+      >
+        LinkedIn
+      </NuxtLink>
+      <span v-if="linkedin" aria-hidden="true">·</span>
+      <NuxtLink
         to="https://content.nuxt.com"
         target="_blank"
         rel="noopener noreferrer"
@@ -26,5 +36,7 @@
 
 <script setup lang="ts">
 const config = useAppConfig()
-const github = (config.socials as { github?: string } | undefined)?.github || null
+const socials = config.socials as { github?: string; linkedin?: string } | undefined
+const github = socials?.github || null
+const linkedin = socials?.linkedin || null
 </script>
