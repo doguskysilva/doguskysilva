@@ -14,5 +14,8 @@ COPY --from=builder /app/.output ./
 # Nuxt Content writes its SQLite database to .data/content at runtime; the app runs as non-root.
 RUN mkdir -p .data/content && chown -R node:node .data
 USER node
+# Reported by GET /version; the deploy workflow passes the commit SHA.
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
 EXPOSE 3000
 CMD ["node", "server/index.mjs"]

@@ -24,15 +24,15 @@ npm run generate     # static generation; not used for production
 ## Production model
 
 - `Dockerfile` is two stages on `node:26.15.1-alpine`: `npm ci` + `npm run build` in the builder, then only `.output` is copied to the runtime stage, which runs as the `node` user and starts `node server/index.mjs` on port **3000** (`EXPOSE 3000`).
-- The image is pushed to `ghcr.io/doguskysilva/doguskysilva` (tags `sha-<commit>` and `latest`) and a Dokploy webhook is called after the push.
+- The image is pushed to `ghcr.io/doguskysilva/doguskysilva` as `sha-<commit>`. The deploy moves the `prod` tag to it, calls the Dokploy webhook and waits until `GET /version` reports the commit (`server/routes/version.get.ts`, fed by the `VERSION` build argument). There is no staging.
 - Pushes to `main` deploy to production. Treat every merge to `main` as a production release.
 
 ## Workflows (`.github/workflows/`)
 
 - `checks.yml` is the only place lint and test are defined (reusable, `workflow_call`).
 - `ci.yml` runs `checks.yml` on every pull request.
-- `deploy.yml` runs `checks.yml`, then builds and pushes the image, then calls the Dokploy webhook (secret `DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL`). It runs on pushes to `main` only, with `contents: read` at the top level.
-- Action versions are major tags verified on GitHub: `actions/checkout@v7`, `actions/setup-node@v7`, `docker/login-action@v4`, `docker/metadata-action@v6`, `docker/build-push-action@v7`.
+- `deploy.yml` calls the shared workflows of [doguskysilva/fabrica](https://github.com/doguskysilva/fabrica), pinned by commit SHA. On pushes to `main` it runs `checks.yml`, then releases to production (secret `DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL`). Run manually, it rolls production back to an earlier commit.
+- Action versions in `checks.yml` are major tags verified on GitHub: `actions/checkout@v7`, `actions/setup-node@v7`.
 
 ## Architecture
 

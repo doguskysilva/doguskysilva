@@ -1,67 +1,55 @@
 name: Deploy
 
+# Push to main: checks, one image build, then production (there is no staging).
+# Manual run: roll production back to an image already built from main.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on main to roll production back to
+        required: true
+        type: string
 
-permissions:
-  contents: read
+permissions: {}
 
+# Pushes run one at a time and in order. Rollbacks do not queue behind them.
 concurrency:
-  group: deploy-main
+  group: deploy-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   checks:
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
     uses: ./.github/workflows/checks.yml
 
-  docker:
-    name: Build & Push Docker image
+  release:
     needs: [checks]
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      statuses: write
+    uses: doguskysilva/fabrica/.github/workflows/reusable-release.yml@a561979c40d9b0fac627a003378a217e59abb12f # v1.2.0
+    with:
+      image: ghcr.io/${{ github.repository }}
+      production-only: true
+      prod-url: ${{ vars.PROD_URL || 'https://blog.dogusky.cloud' }}
+    secrets:
+      webhook-prod: ${{ secrets.DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL }}
 
-      - name: Log in to ghcr.io
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=sha
-            type=raw,value=latest
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-
-  dokploy:
-    name: Trigger Dokploy deployment
-    needs: [docker]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Call Dokploy webhook
-        env:
-          WEBHOOK_URL: ${{ secrets.DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL }}
-        run: |
-          if [ -z "$WEBHOOK_URL" ]; then
-            echo "Error: DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL secret is not set"
-            exit 1
-          fi
-          curl -fX GET "$WEBHOOK_URL"
+  rollback:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+      statuses: write
+    uses: doguskysilva/fabrica/.github/workflows/reusable-rollback.yml@a561979c40d9b0fac627a003378a217e59abb12f # v1.2.0
+    with:
+      image: ghcr.io/${{ github.repository }}
+      sha: ${{ inputs.sha }}
+      base-url: ${{ vars.PROD_URL || 'https://blog.dogusky.cloud' }}
+    secrets:
+      webhook: ${{ secrets.DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL }}

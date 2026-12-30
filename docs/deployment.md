@@ -30,12 +30,15 @@ Nuxt Content builds its database on the first request and keeps it under `/app/.
 
 - `.github/workflows/checks.yml`: reusable workflow with the only `lint` and `test` jobs.
 - `.github/workflows/ci.yml`: runs `checks.yml` on pull requests.
-- `.github/workflows/deploy.yml`: on pushes to `main`, runs `checks.yml`, builds and pushes the image to `ghcr.io/doguskysilva/doguskysilva` (tags `sha-<commit>` and `latest`), then calls the Dokploy webhook. Concurrent deploys queue instead of cancelling each other.
-- Every workflow sets `permissions: contents: read` at the top level. Only the `docker` job adds `packages: write`.
+- `.github/workflows/deploy.yml`: calls the shared workflows of [doguskysilva/fabrica](https://github.com/doguskysilva/fabrica), pinned by commit SHA.
+  - On pushes to `main`: runs `checks.yml`, builds the image as `ghcr.io/doguskysilva/doguskysilva:sha-<commit>`, moves the `prod` tag to it, calls the Dokploy webhook and waits until `https://blog.dogusky.cloud/version` reports the commit. The result is published as the `deploy/prod` commit status. There is no staging.
+  - Run manually with a commit SHA: rolls production back to that commit's image. Only commits released by this workflow can be rolled back to.
 
-Action versions in use (major tags, verified on GitHub): `actions/checkout@v7`, `actions/setup-node@v7`, `docker/login-action@v4`, `docker/metadata-action@v6`, `docker/build-push-action@v7`.
+Dokploy must pull `ghcr.io/doguskysilva/doguskysilva:prod`.
 
-Required repository secrets: `DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL`. `GITHUB_TOKEN` is provided by GitHub.
+Action versions in `checks.yml` (major tags, verified on GitHub): `actions/checkout@v7`, `actions/setup-node@v7`.
+
+Required repository secrets: `DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL`. `GITHUB_TOKEN` is provided by GitHub. The optional repository variable `PROD_URL` overrides the production URL.
 
 ## Environment
 
