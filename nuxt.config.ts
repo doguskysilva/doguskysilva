@@ -55,6 +55,12 @@ export default defineNuxtConfig({
     sources: ['/api/__sitemap__/urls'],
   },
   content: {
+    // Production SQLite lives in .data/ (relative to the server entry) so it stays writable
+    // when the app runs as a non-root user and the server code stays read-only.
+    database: {
+      type: 'sqlite',
+      filename: '../.data/content/contents.sqlite',
+    },
     markdown: {
       remarkPlugins: ['remark-reading-time', 'remark-math'],
       rehypePlugins: ['rehype-katex'],
