@@ -1,4 +1,4 @@
-const siteUrl = process.env.BASE_URL || 'https://dogusky.netlify.app'
+const siteUrl = process.env.BASE_URL || 'https://blog.dogusky.cloud'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

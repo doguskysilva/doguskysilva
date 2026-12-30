@@ -39,7 +39,7 @@ Required repository secrets: `DOKPLOY_DOGUSKYSILVA_WEBHOOK_URL`. `GITHUB_TOKEN` 
 
 ## Environment
 
-- `BASE_URL`: public canonical URL used by the sitemap, RSS and SEO metadata. It defaults to `https://dogusky.netlify.app`, so set it in the deployment environment to the real production domain.
+- `BASE_URL`: public canonical URL used by the sitemap, RSS and SEO metadata. It defaults to `https://blog.dogusky.cloud`, so set it in the deployment environment to the real production domain.
 - Nuxt Studio (optional): `STUDIO_GITHUB_CLIENT_ID`, `STUDIO_GITHUB_CLIENT_SECRET`, and the repository overrides listed in `.env.example`.
 
 See `docs/nuxt-studio-integration.md` for the Studio OAuth setup.

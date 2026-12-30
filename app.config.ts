@@ -1,5 +1,5 @@
 export default defineAppConfig({
-  url: 'https://dogusky.netlify.app',
+  url: 'https://blog.dogusky.cloud',
   language: 'pt-br',
   avatar: '/images/me.jpeg',
   description: "I'm Doug, Software Engineer, passionate about technology, programming, and uncovering how things truly work",

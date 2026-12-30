@@ -6,4 +6,4 @@
 - 👯 I’m looking to collaborate on open source projects with Laravel and Vue
 - ⚙️ I use daily: `.clj`
 - 💬 Ask me about Vue, Laravel and Clojure
-- 📫 How to reach me: my blog at [dogusky.cloud](https://dogusky.cloud)
+- 📫 How to reach me: my blog at [blog.dogusky.cloud](https://blog.dogusky.cloud)
