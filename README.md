@@ -7,3 +7,5 @@
 - ⚙️ I use daily: `.clj`
 - 💬 Ask me about Vue, Laravel and Clojure
 - 📫 How to reach me: my blog at [blog.dogusky.cloud](https://blog.dogusky.cloud) and [LinkedIn](https://www.linkedin.com/in/douglas-silva-michalski/)
+
+[![Deploy](https://github.com/doguskysilva/doguskysilva/actions/workflows/deploy.yml/badge.svg?branch=main&event=push)](https://github.com/doguskysilva/doguskysilva/actions/workflows/deploy.yml)
